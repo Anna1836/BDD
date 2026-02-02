@@ -3,7 +3,7 @@ from pages.api_page import ApiPage
 from factories.note_factory import NoteFactory
 import json
 
-api_page = ApiPage(base_url='http://localhost:8000')  # Настройка URL вашего API
+api_page = ApiPage(base_url='http://localhost:8000')
 
 @given("I have a valid note payload")
 def step_valid_note(context):
@@ -19,9 +19,10 @@ def step_create_note(context):
     context.response = response.json()
     context.status_code = response.status_code
 
-@then("the response status code should be {code}")
-def step_check_status_code(context, code):
-    assert context.status_code == int(code), f"Expected status code {code}, but got {context.status_code}"
+@then("the response status code should be {expected_codes}")
+def step_check_status_code(context, expected_codes):
+    codes = map(int, expected_codes.split(' or '))
+    assert context.status_code in codes, f"Expected status code {expected_codes}, but got {context.status_code}"
 
 @then("the response should contain the created note details")
 def step_created_note_details(context):
@@ -52,11 +53,13 @@ def step_note_deleted(context):
     response = api_page.get_note_by_id(context.note_id)
     assert response.status_code == 404, "Note still exists after deletion"
 
-# Дополнительные вспомогательные шаги
+# Вспомогательные шаги
 
 @given("no notes exist")
 def step_no_notes_exist(context):
-    pass  # Предполагается, что изначально нет заметок
+    # Убедимся, что перед проверкой списка заметок он пуст
+    response = api_page.delete_all_notes()
+    assert response.status_code == 200, "Failed to clean up existing notes"
 
 @given("some notes already exist")
 def step_some_notes_exist(context):
