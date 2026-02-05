@@ -23,3 +23,10 @@ class ApiPage:
     def delete_note(self, note_id):
         response = requests.delete(f'{self.base_url}/notes/{note_id}')
         return response
+
+    def delete_all_notes(self):
+        """
+        Удаляет все записи заметок с использованием HTTP-метода DELETE.
+        """
+        response = requests.delete(f'{self.base_url}/notes/clear')
+        return response
